@@ -7,10 +7,10 @@
 %endif
 
 # Full commit and short commit reference for wine-git
-%global tag 11.22
-%global bumpver 9
+%global tag 11.23
+%global bumpver 0
 
-%global commit ecca8e75524b446d07b9a25a79e32cd9df7dd2aa
+%global commit 6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 %global staging_commit 897f9d7567f0d34b4228d76523d1d7992b23ae3c
@@ -2668,6 +2668,9 @@ fi
 %endif
 
 %changelog
+* Sat Nov 28 2026 Lachlan Marie <lchlnm@pm.me> - 11.23^0.git.6a4bd25-ec.40
+- Update to 11.23
+
 * Fri Nov 27 2026 Lachlan Marie <lchlnm@pm.me> - 11.22^9.git.ecca8e7-ec.40
 - Update staging to 897f9d7567f0d34b4228d76523d1d7992b23ae3c
 
