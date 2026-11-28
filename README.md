@@ -77,10 +77,6 @@ Each package has `<name>.spec` (latest release) and `<name>-git.spec` (upstream 
 just lint          # rpmlint staged specs
 just test          # precheck specs changed since upstream
 tools/bump SPEC    # move a spec to upstream's latest release / HEAD
-just ci [SPEC]     # bump, build, A/B-test against the shipped build (report only)
-just ci-timer      # daily CI run via a systemd user timer
 ```
 
-The CI runs on an Asahi machine (aarch64, 16K pages): Wine's winetest modules, FEX's ASM suites
-through the shipped FEX DLLs, vkd3d-proton's d3d12 suite and `ci/tests/hostpage.c` (4K guest pages
-on 16K host pages), comparing each candidate with the build currently on COPR.
+A daily `mx-rpm-autofix.timer` (`mx-rpm -U -S`) bumps the specs and sends the SRPMs to COPR.
