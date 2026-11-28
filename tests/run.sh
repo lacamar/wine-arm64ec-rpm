@@ -23,8 +23,10 @@ for b in "$a"/*/PKGBUILD; do
     . "$a/spec.sh"
     [[ $pkgver =~ ^[0-9][0-9.]*\.r[0-9]+\.g[0-9a-f]{7}$ ]] || fail "pkgver $pkgver"
     [[ $pkgrel =~ ^[0-9]+$ ]] || fail "pkgrel $pkgrel"
-    _extsrc | while read -r e; do
-      [[ $e =~ ^[^/]+-[0-9a-f]+\.tar\.gz::https://github\.com/[^/]+/[^/]+/archive/[0-9a-f]+\.tar\.gz$ ]] || fail "source $e"
+    e=$(_extsrc)
+    if grep -q _extsrc "$b"; then [ -n "$e" ] || fail "no external sources"; fi
+    for x in $e; do
+      [[ $x =~ ^[^/]+-[0-9a-f]+\.tar\.gz::https://github\.com/[^/]+/[^/]+/archive/[0-9a-f]+\.tar\.gz$ ]] || fail "source $x"
     done
   )
 done
