@@ -48,7 +48,7 @@ Maintainers: `arch/publish.sh` rebuilds stale packages and updates the release.
 
 ## x64 programs and ARM64EC mode
 
-Wine picks the mode from the executable: 32-bit x86 programs run in wow64 mode, 64-bit x86-64 programs in ARM64EC mode. No setting changes this; wow64 cannot run x86-64 code. The `starting ... in experimental ARM64EC mode` line is printed for every x64 program and is not an error.
+Wine picks the mode from the executable: 32-bit x86 programs run in wow64 mode, 64-bit x86-64 programs in ARM64EC mode. No setting changes this; wow64 cannot run x86-64 code. Wine 10.20 and older print `starting ... in experimental ARM64EC mode` for every x64 program; this line is not an error.
 
 `virtual_setup_exception stack overflow` means a thread used up its stack, usually through a Wine or FEX bug. Update first (`sudo dnf upgrade` or `sudo pacman -Syu`). If the program still crashes on Fedora, try the other FEX build (`sudo dnf swap fex-emu-wine fex-emu-wine-git`, or back). Then open an issue with the installed Wine and FEX versions and the terminal output.
 
