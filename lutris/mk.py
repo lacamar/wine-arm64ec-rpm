@@ -36,6 +36,7 @@ GAMES = [
      {"notes": "Starts at 1024x768: set Screen in Documents/Amnesia/Pig/main_settings.cfg."}),
     ("balatro", "Balatro", "Platinum", "Balatro/Balatro.exe", {}),
     ("binding-of-isaac-rebirth", "The Binding of Isaac: Repentance+", "Platinum", "The Binding of Isaac Rebirth/isaac-ng.exe", {"drm": True}),
+    ("bioshock-infinite", "BioShock Infinite", "Gold", "BioShock Infinite/Binaries/Win32/BioShockInfinite.exe", {"drm": True, "x87": "0"}),
     ("bioshock-remastered", "BioShock Remastered", "Gold", "BioShock Remastered/Build/Final/BioshockHD.exe",
      {"drm": True, "notes": "GBE: set offline=1 under [main::connectivity] in configs.main.ini (2K SSO crash). Menus need the keyboard."}),
     ("crysis-2-remastered", "Crysis 2 Remastered", "Silver", "Crysis2Remastered/Bin64/Crysis2Remastered.exe",
