@@ -142,6 +142,8 @@ def main() -> int:
     is_git = spec.stem.endswith("-git")
     forge, repo, pat = UPSTREAM[spec.stem.removesuffix("-git")]
     latest = a.version or latest_release(forge, repo, pat)
+    if not (a.version or is_git) and getg(text, "wine_staging") == "1":
+        latest = min(latest, latest_release(*STAGING, r"v(\d+\.\d+(?:\.\d+)?)"), key=vkey)
     notes = []
 
     if is_git:

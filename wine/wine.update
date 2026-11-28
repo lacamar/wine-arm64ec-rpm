@@ -1,0 +1,5 @@
+#!/bin/sh
+dry=
+[ "$MX_RPM_DRY_RUN" = 1 ] && dry=--dry-run
+vr=$("$(dirname "$(realpath "$0")")/../tools/bump" $dry "$1") || exit
+if [ -n "$vr" ]; then echo "UPDATE tag ${vr%-*}"; else echo NOUPDATE; fi
