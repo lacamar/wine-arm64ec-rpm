@@ -55,7 +55,7 @@ sudo pacman -Syu wine-git wine-dxvk-git wine-vkd3d-proton-git
 
 To build and install from source, run `arch/build.sh` in a clone of this repo. It builds all packages in dependency order; give package names to build only those (`arch/build.sh wine-git`). The -git PKGBUILDs read commit, refs and patch lists from the RPM specs, so they follow spec bumps; checksums are skipped.
 
-Maintainers: `arch/publish.sh` rebuilds stale packages and updates the release. `arch/test-build.sh` checks `arch/build.sh` with a stub `makepkg`.
+Maintainers: `arch/publish.sh` rebuilds stale packages and updates the release. `tests/run.sh` checks `arch/build.sh` with a stub `makepkg` and `arch/spec.sh` against the -git specs.
 
 ## x64 programs and ARM64EC mode
 
