@@ -63,6 +63,8 @@ Wine picks the mode from the executable: 32-bit x86 programs run in wow64 mode, 
 
 `virtual_setup_exception stack overflow` means a thread used up its stack, usually through a Wine or FEX bug. Update first (`sudo dnf upgrade` or `sudo pacman -Syu`). If the overflow also stopped the Wine Mono install (`MsiInstallProduct failed, err=1627`), run `wineboot -u` in the prefix after the update. If the program still crashes on Fedora, try the other FEX build (`sudo dnf swap fex-emu-wine fex-emu-wine-git`, or back). Then open an issue with the installed Wine and FEX versions and the terminal output.
 
+`System.OutOfMemoryException` in a .NET program with a small GC heap (OpenRA and OpenHV in `Sheet.CreateBuffer`): update first. If it stays, set `DOTNET_GCgen0size=0x4000000` (64 MB gen0 budget) in the program's environment.
+
 ## Slow or freezing prefixes
 
 Wine before 11.21-ec4 / wine-git ec.33 stored every Bluetooth device BlueZ scanned in `system.reg`, which can reach gigabytes and stall wineserver. With the prefix's programs closed, run `tools/prune-winebth ~/path/to/prefix`.
