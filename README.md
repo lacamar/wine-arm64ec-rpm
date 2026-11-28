@@ -33,7 +33,7 @@ Fedora does not ship ARM64EC Wine yet. Use the Copr repo until Fedora accepts th
 | Package | Status |
 | --- | --- |
 | `wine` | [rpms/wine PR #27](https://src.fedoraproject.org/rpms/wine/pull-request/27) is open. It adds aarch64 builds with ARM64EC, rebased on 11.21 without the bylaws patches. Its diff shows the `wine.spec` changes. |
-| bylaws and local Wine patches | Not in the Fedora PR. Fedora does not apply third-party patch sets. The patches must go into Wine or wine-staging first. |
+| bylaws and local Wine patches | Not in the Fedora PR. The PR reviewer [agrees to apply the bylaws patches](https://src.fedoraproject.org/rpms/wine/pull-request/27#comment-297261) when they are at least in open upstream Wine merge requests. |
 | `mingw-wine-gecko`, `wine-mono` | [rpms/mingw-wine-gecko PR #3](https://src.fedoraproject.org/rpms/mingw-wine-gecko/pull-request/3) and [rpms/wine-mono PR #5](https://src.fedoraproject.org/rpms/wine-mono/pull-request/5) are open. They add aarch64 builds. |
 | `libwow64fex.dll`, `libarm64ecfex.dll` | Fedora's `fex-emu` does not build them. `fex-emu-wine` uses the prebuilt bylaws llvm-mingw, which Fedora does not allow. Fedora has no ARM64 mingw toolchain package. |
 
