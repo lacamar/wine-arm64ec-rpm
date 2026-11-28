@@ -46,6 +46,12 @@ To build locally, run `arch/build.sh fex-emu-wine-git wine-mono wine-gecko wine-
 
 Maintainers: `arch/publish.sh` rebuilds stale packages and updates the release.
 
+## x64 programs and ARM64EC mode
+
+Wine picks the mode from the executable: 32-bit x86 programs run in wow64 mode, 64-bit x86-64 programs in ARM64EC mode. No setting changes this; wow64 cannot run x86-64 code. The `starting ... in experimental ARM64EC mode` line is printed for every x64 program and is not an error.
+
+`virtual_setup_exception stack overflow` means a thread used up its stack, usually through a Wine or FEX bug. Update first (`sudo dnf upgrade` or `sudo pacman -Syu`). If the program still crashes on Fedora, try the other FEX build (`sudo dnf swap fex-emu-wine fex-emu-wine-git`, or back). Then open an issue with the installed Wine and FEX versions and the terminal output.
+
 ## Slow or freezing prefixes
 
 Wine before 11.21-ec4 / wine-git ec.33 stored every Bluetooth device BlueZ scanned in `system.reg`, which can reach gigabytes and stall wineserver. With the prefix's programs closed, run `tools/prune-winebth ~/path/to/prefix`.
