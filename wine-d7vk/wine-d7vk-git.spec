@@ -1,7 +1,7 @@
-%global bumpver 0
+%global bumpver 1
 %global tag 2.5
 
-%global commit 9fb6a2d5046bbda0ab31d8399b68f6e979127320
+%global commit 5850fb20f073e8d0ad0062d5f9895d25769e59dd
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 %global debug_package %{nil}
@@ -26,7 +26,7 @@ Source1:        https://github.com/bylaws/llvm-mingw/releases/download/20250920/
 
 %{lua:
 local externals = {
-  { name="dxbc-spirv", ref="6196cc6", owner="doitsujin", path="subprojects/dxbc-spirv", license="MIT" },
+  { name="dxbc-spirv", ref="ffb2ce3", owner="doitsujin", path="subprojects/dxbc-spirv", license="MIT" },
   { name="SPIRV-Headers", ref="c8ad050", owner="KhronosGroup", path="subprojects/dxbc-spirv/submodules/spirv_headers", version="1.4.328.1", license="CC0" },
   { name="libdisplay-info", ref="e318319", owner="doitsujin", path="subprojects/libdisplay-info",  license="MIT" },
   { name="SPIRV-Headers", ref="04f10f6", owner="KhronosGroup", path="include/spirv", version="1.3.341.0", license="CC0" },
@@ -112,6 +112,9 @@ install -Dpm 644 $(find build-i686/src/ddraw -name ddraw.dll) %{buildroot}%{_dat
 %{_datadir}/d7vk/
 
 %changelog
+* Mon Nov 30 2026 Lachlan Marie <lchlnm@pm.me> - 2.5^1.git.5850fb2-ec1
+- Update to commit 5850fb20f073e8d0ad0062d5f9895d25769e59dd
+
 * Sun Nov 22 2026 Lachlan Marie <lchlnm@pm.me> - 2.5^0.git.9fb6a2d-ec1
 - Update to 2.5
 
