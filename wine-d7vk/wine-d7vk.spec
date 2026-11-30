@@ -5,7 +5,7 @@
 %global __brp_strip_static_archive %nil
 
 Name:           wine-d7vk
-Version:        2.5
+Version:        3.2
 Release:        ec1%{?dist}
 Summary:        Vulkan-based implementation of D3D7, 6, 5 and 3 for Wine
 
@@ -17,7 +17,7 @@ Source1:        https://github.com/bylaws/llvm-mingw/releases/download/20250920/
 
 %{lua:
 local externals = {
-  { name="dxbc-spirv", ref="6196cc6", owner="doitsujin", path="subprojects/dxbc-spirv", license="MIT" },
+  { name="dxbc-spirv", ref="43d274a", owner="doitsujin", path="subprojects/dxbc-spirv", license="MIT" },
   { name="SPIRV-Headers", ref="c8ad050", owner="KhronosGroup", path="subprojects/dxbc-spirv/submodules/spirv_headers", version="1.4.328.1", license="CC0" },
   { name="libdisplay-info", ref="e318319", owner="doitsujin", path="subprojects/libdisplay-info",  license="MIT" },
   { name="SPIRV-Headers", ref="04f10f6", owner="KhronosGroup", path="include/spirv", version="1.3.341.0", license="CC0" },
@@ -103,6 +103,9 @@ install -Dpm 644 $(find build-i686/src/ddraw -name ddraw.dll) %{buildroot}%{_dat
 %{_datadir}/d7vk/
 
 %changelog
+* Tue Dec 01 2026 Lachlan Marie <lchlnm@pm.me> - 3.2-ec1
+- Update to 3.2
+
 * Sun Nov 22 2026 Lachlan Marie <lchlnm@pm.me> - 2.5-ec1
 - Update to 2.5
 
