@@ -30,4 +30,5 @@ for b in "$a"/*/PKGBUILD; do
     done
   )
 done
+"$r/tools/test-d7vk-update.sh"
 echo ok
