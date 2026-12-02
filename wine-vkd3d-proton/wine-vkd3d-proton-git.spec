@@ -1,10 +1,10 @@
 # _libdir was restructured in F42 wine package to support a directory/symlink replacement
 %global _libdir %{_libdir}/wine-wow64
 
-%global bumpver 11
+%global bumpver 12
 %global tag 3.1
 
-%global commit 020fc9441762f67a4176b702f47bfbf7a1972bb4
+%global commit 55efc5324aec1c94387540d77df352a4f0435be3
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 %global debug_package %{nil}
@@ -34,9 +34,9 @@ Patch1:         wine-vkd3d-proton-scrgb-srgb-fallback.patch
 %{lua:
 local externals = {
   { name="SPIRV-Headers", ref="f88a2d7", owner="KhronosGroup", paths={"khronos/SPIRV-Headers"} },
-  { name="SPIRV-Headers", ref="c63848e", owner="KhronosGroup", paths={"subprojects/dxil-spirv/third_party/spirv-headers"} },
+  { name="SPIRV-Headers", ref="f6f78c7", owner="KhronosGroup", paths={"subprojects/dxil-spirv/third_party/spirv-headers"} },
   { name="Vulkan-Headers", ref="ee2ec5f", owner="KhronosGroup", paths={"khronos/Vulkan-Headers"} },
-  { name="dxil-spirv", ref="993e868", owner="HansKristian-Work", paths={"subprojects/dxil-spirv"} },
+  { name="dxil-spirv", ref="7ce4a2d", owner="HansKristian-Work", paths={"subprojects/dxil-spirv"} },
   { name="dxbc-spirv", ref="ffb2ce3", owner="doitsujin", paths={"subprojects/dxil-spirv/subprojects/dxbc-spirv"} },
   { name="SPIRV-Headers", ref="c8ad050", owner="KhronosGroup", paths={"subprojects/dxil-spirv/subprojects/dxbc-spirv/submodules/spirv_headers"} },
 }
@@ -163,6 +163,9 @@ fi
 %{_libdir}/wine/i386-windows/vkd3d-proton-d3d12core.dll
 
 %changelog
+* Thu Dec 03 2026 Lachlan Marie <lchlnm@pm.me> - 3.1^12.git.55efc53-ec1
+- Update to commit 55efc5324aec1c94387540d77df352a4f0435be3
+
 * Tue Dec 01 2026 Lachlan Marie <lchlnm@pm.me> - 3.1^11.git.020fc94-ec1
 - Update to commit 020fc9441762f67a4176b702f47bfbf7a1972bb4
 
