@@ -30,5 +30,9 @@ for b in "$a"/*/PKGBUILD; do
     done
   )
 done
+! grep -nE '^%ifn?arch|new_wow64|no64bit' "$r/wine/wine-git.spec" || { echo "wine-git.spec: non-aarch64 branch"; exit 1; }
+m=$t/top/BUILD/a/w; mkdir -p "$m/dlls/x86" "$m/dlls/arm"; : >"$m/configure"
+printf 'MODULE = x86.dll\nENABLE_ARCHS = x86_64\n' >"$m/dlls/x86/Makefile.in"; printf 'MODULE = arm.dll\n' >"$m/dlls/arm/Makefile.in"
+[ "$(python3 -I -c 'import runpy,sys,pathlib; print(runpy.run_path(sys.argv[1])["unpackaged_modules"](pathlib.Path(sys.argv[2]),""))' "$r/tools/precheck" "$t/top")" = "['arm.dll']" ] || { echo "precheck: ENABLE_ARCHS"; exit 1; }
 "$r/tools/test-d7vk-update.sh"
 echo ok

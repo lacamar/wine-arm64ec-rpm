@@ -79,6 +79,8 @@ def unpackaged_modules(top: Path, spec_text: str) -> list[str]:
         m = re.search(r"^MODULE\s*=\s*(\S+)", mk.read_text(errors="replace"), re.M)
         if not m or mk.parent.name == "winetest":
             continue
+        if re.search(r"^ENABLE_ARCHS\s*=(?!.*\b(?:aarch64|arm64ec|i386)\b)", mk.read_text(errors="replace"), re.M):
+            continue
         var = "enable_" + re.sub(r"\W", "_", mk.parent.name)
         if re.search(rf"^{var}=\${{{var}:-no}}", configure, re.M):
             continue

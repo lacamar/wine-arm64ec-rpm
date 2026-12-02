@@ -1,11 +1,3 @@
-# The new wow64 mode is disabled by default
-# https://gitlab.winehq.org/wine/wine/-/releases/wine-9.0#wow64
-%if 0%{?fedora} >= 43
-%bcond new_wow64 1
-%else
-%bcond new_wow64 0
-%endif
-
 # Full commit and short commit reference for wine-git
 %global tag 11.23
 %global bumpver 2
@@ -20,39 +12,18 @@
 # Compiling the preloader fails with hardening enabled
 %undefine _hardened_build
 
-%global no64bit   0
 %global winegecko 2.47.4
 %global winemono  11.3.0
 %if 0%{?fedora}
 %global opencl    1
 %endif
 #global _default_patch_fuzz 2
-%ifarch %{ix86}
-%global winepedir i386-windows
-%global winepedirs %{winepedir}
-%global winesodir i386-unix
-%endif
-%ifarch x86_64
-%global winepedir x86_64-windows
-%if %{with new_wow64}
-%global winepedirs %["{i386-windows,%{winepedir}}"]
-%else
-%global winepedirs %{winepedir}
-%endif
-%global winesodir x86_64-unix
-%endif
-%ifarch aarch64
 %global winepedir aarch64-windows
-%if %{with new_wow64}
 %global winepedirs %["{i386-windows,%{winepedir}}"]
-%else
-%global winepedirs %{winepedir}
-%endif
 %global winesodir aarch64-unix
 %global __brp_llvm_compile_lto_elf %nil
 %global __brp_strip_lto %nil
 %global __brp_strip_static_archive %nil
-%endif
 
 # build with wine-staging patches, see:  https://github.com/wine-staging/wine-staging
 %if 0%{?fedora} || 0%{?rhel}
@@ -110,7 +81,6 @@ Source502:      wine-README-tahoma
 
 Patch511:       wine-cjk.patch
 
-%ifarch aarch64
 Patch600:       2026_08_17_bylaws_rebased.patch
 Patch602:       2026_08_30-arm64ec-fex-bootstrap-order.patch
 Patch603:       2026_09_15-msvcrt-idempotent-cxx-unregister.patch
@@ -171,7 +141,6 @@ Patch659:       2026_11_15-dbghelp-pdb-defrange-gap-null-func.patch
 Patch660:       2026_11_15-ntdll-acpi-firmware-tables.patch
 Patch661:       2026_11_19-icu-nls-known-locales.patch
 Patch662:       2026_11_23-winewayland-hide-detached-client-surface.patch
-%endif
 
 %if 0%{?wine_staging}
 # wine-staging patches
@@ -179,23 +148,13 @@ Patch662:       2026_11_23-winewayland-hide-detached-client-surface.patch
 Source900:        https://gitlab.winehq.org/wine/wine-staging/-/archive/%{staging_shortcommit}/wine-staging-%{staging_shortcommit}.tar.gz
 %endif
 
-%if !%{?no64bit}
-# Fedora 36 Clang doesn't build PE binaries on ARM at the moment
-# Wine 9.15 and higher requires ARM MinGW binaries (dlltool)
-ExclusiveArch:  %{ix86} x86_64 aarch64
-%else
-ExclusiveArch:  %{ix86}
-%endif
+ExclusiveArch:  aarch64
 
 BuildRequires:  bison
 BuildRequires:  flex
-%ifarch aarch64
 BuildRequires:  clang >= 5.0
 BuildRequires:  lld
 BuildRequires:  llvm-devel
-%else
-BuildRequires:  gcc
-%endif
 BuildRequires:  autoconf
 BuildRequires:  make
 BuildRequires:  desktop-file-utils
@@ -265,78 +224,11 @@ BuildRequires:  libva-devel
 
 BuildRequires:  icoutils
 
-%ifarch %{ix86} x86_64
-BuildRequires:  mingw32-FAudio
-BuildRequires:  mingw64-FAudio
-BuildRequires:  mingw32-gcc
-BuildRequires:  mingw64-gcc
-BuildRequires:  mingw32-lcms2
-BuildRequires:  mingw64-lcms2
-BuildRequires:  mingw32-libpng
-BuildRequires:  mingw64-libpng
-BuildRequires:  mingw32-libtiff
-BuildRequires:  mingw64-libtiff
-BuildRequires:  mingw32-libxml2
-BuildRequires:  mingw64-libxml2
-BuildRequires:  mingw32-libxslt
-BuildRequires:  mingw64-libxslt
-BuildRequires:  mingw32-vkd3d >= 1.14
-BuildRequires:  mingw64-vkd3d >= 1.14
-BuildRequires:  mingw32-vulkan-headers
-BuildRequires:  mingw64-vulkan-headers
-BuildRequires:  mingw32-zlib
-BuildRequires:  mingw64-zlib
-%endif
-
 Requires:       wine-common = %{version}-%{release}
 Requires:       wine-desktop = %{version}-%{release}
 #Requires:       ntsync-autoload = %{version}-%{release}
 Requires:       wine-winefonts = %{version}-%{release}
 
-# x86-32 parts
-%ifarch %{ix86} x86_64
-%if 0%{?fedora}
-%if %[ !( "x86_64" == "%{_target_cpu}" && %{with new_wow64} ) ]
-Requires:       wine-core(x86-32) = %{version}-%{release}
-Requires:       wine-cms(x86-32) = %{version}-%{release}
-Requires:       wine-ldap(x86-32) = %{version}-%{release}
-Requires:       wine-smartcard(x86-32) = %{version}-%{release}
-Requires:       wine-twain(x86-32) = %{version}-%{release}
-Requires:       wine-pulseaudio(x86-32) = %{version}-%{release}
-Requires:       wine-opencl(x86-32) = %{version}-%{release}
-Requires:       mesa-dri-drivers(x86-32)
-Recommends:     wine-dxvk(x86-32)
-Recommends:     gstreamer1-plugins-good(x86-32)
-%endif
-%endif
-Requires:       mingw32-wine-gecko = %winegecko
-Requires:       wine-mono = %winemono
-#  wait for rhbz#968860 to require arch-specific samba-winbind-clients
-Requires:       /usr/bin/ntlm_auth
-Recommends:     dosbox-staging
-%endif
-
-# x86-64 parts
-%ifarch x86_64
-Requires:       wine-core(x86-64) = %{version}-%{release}
-Requires:       wine-cms(x86-64) = %{version}-%{release}
-Requires:       wine-ldap(x86-64) = %{version}-%{release}
-Requires:       wine-smartcard(x86-64) = %{version}-%{release}
-Requires:       wine-twain(x86-64) = %{version}-%{release}
-Requires:       wine-pulseaudio(x86-64) = %{version}-%{release}
-%if 0%{?fedora}
-Requires:       wine-opencl(x86-64) = %{version}-%{release}
-Requires:       mingw64-wine-gecko = %winegecko
-Requires:       wine-mono = %winemono
-Recommends:     wine-dxvk(x86-64)
-Recommends:     dosbox-staging
-%endif
-Requires:       mesa-dri-drivers(x86-64)
-Recommends:     gstreamer1-plugins-good(x86-64)
-%endif
-
-# aarch64 parts
-%ifarch aarch64
 Requires:       wine-core(aarch-64) = %{version}-%{release}
 Requires:       wine-cms(aarch-64) = %{version}-%{release}
 Requires:       wine-ldap(aarch-64) = %{version}-%{release}
@@ -356,7 +248,6 @@ Requires:       wine-dxvk-d3d10
 Requires:       wine-vkd3d-proton
 Requires:       wine-d7vk
 Requires:       wine-mono = %winemono
-%endif
 
 %description
 Wine as a compatibility layer for UNIX to run Windows applications. This
@@ -376,85 +267,12 @@ Requires(preun):       %{_sbindir}/alternatives
 
 # require -filesystem
 Requires:       wine-filesystem = %{version}-%{release}
-%if %{with new_wow64}
 Provides:       wine-core(wow64-libdir)
-%endif
 
 Conflicts:     wine-core
 Provides:      wine-core%{?_isa} = %{version}-%{release}
 Provides:      wine-core = %{version}-%{release}
 
-%ifarch %{ix86}
-# CUPS support uses dlopen - rhbz#1367537
-Requires:       cups-libs(x86-32)
-Requires:       freetype(x86-32)
-Requires:       (nss-mdns(x86-32) if nss-mdns(x86-64))
-Requires:       gnutls(x86-32)
-Requires:       libXcomposite(x86-32)
-Requires:       libXcursor(x86-32)
-Requires:       libXinerama(x86-32)
-Requires:       libXrandr(x86-32)
-Requires:       libXrender(x86-32)
-#dlopen in windowscodesc (fixes rhbz#1085075)
-Requires:       libpng(x86-32)
-Requires:       libpcap(x86-32)
-Requires:       libv4l(x86-32)
-Requires:       unixODBC(x86-32)
-Requires:       SDL2(x86-32)
-Requires:       vulkan-loader(x86-32)
-%if 0%{?wine_staging}
-Requires:       libva(x86-32)
-%endif
-Requires:  mingw32-FAudio
-Requires:  mingw32-lcms2
-Requires:  mingw32-libjpeg-turbo
-Requires:  mingw32-libpng
-Requires:  mingw32-libtiff
-Requires:  mingw32-libxml2
-Requires:  mingw32-libxslt
-Requires:  mingw32-vkd3d >= 1.14
-Requires:  mingw32-win-iconv
-Requires:  mingw32-zlib
-Provides:  wine-wow32 = %{version}-%{release}
-Obsoletes: wine-wow32 < 10.4-6
-%endif
-
-%ifarch x86_64
-# CUPS support uses dlopen - rhbz#1367537
-Requires:       cups-libs(x86-64)
-Requires:       freetype(x86-64)
-Requires:       (nss-mdns(x86-64) if nss-mdns(x86-32))
-Requires:       gnutls(x86-64)
-Requires:       libXcomposite(x86-64)
-Requires:       libXcursor(x86-64)
-Requires:       libXinerama(x86-64)
-Requires:       libXrandr(x86-64)
-Requires:       libXrender(x86-64)
-#dlopen in windowscodesc (fixes rhbz#1085075)
-Requires:       libpng(x86-64)
-Requires:       libpcap(x86-64)
-Requires:       libv4l(x86-64)
-Requires:       unixODBC(x86-64)
-Requires:       SDL2(x86-64)
-Requires:       vulkan-loader(x86-64)
-%if 0%{?wine_staging}
-Requires:       libva(x86-64)
-%endif
-Requires:  mingw64-FAudio
-Requires:  mingw64-lcms2
-Requires:  mingw64-libjpeg-turbo
-Requires:  mingw64-libpng
-Requires:  mingw64-libtiff
-Requires:  mingw64-libxml2
-Requires:  mingw64-libxslt
-Requires:  mingw64-vkd3d >= 1.14
-Requires:  mingw64-win-iconv
-Requires:  mingw64-zlib
-Provides:  wine-wow64 = %{version}-%{release}
-Obsoletes: wine-wow64 < 10.4-6
-%endif
-
-%ifarch aarch64
 # CUPS support uses dlopen - rhbz#1367537
 Requires:       cups-libs
 Requires:       freetype
@@ -472,7 +290,6 @@ Requires:       vulkan-loader
 Requires:       fex-emu-wine
 %if 0%{?wine_staging}
 Requires:       libva
-%endif
 %endif
 
 Provides:       bundled(mingw-libjpeg) = 10
@@ -816,15 +633,7 @@ Smart card support for wine
 %package twain
 Summary: Twain support for wine
 Requires: wine-core = %{version}-%{release}
-%ifarch %{ix86}
-Requires: sane-backends-libs(x86-32)
-%endif
-%ifarch x86_64
-Requires: sane-backends-libs(x86-64)
-%endif
-%ifarch aarch64
 Requires: sane-backends-libs
-%endif
 
 Conflicts:     wine-twain
 Provides:      wine-twain%{?_isa} = %{version}-%{release}
@@ -897,7 +706,6 @@ staging/patchinstall.py DESTDIR="`pwd`" --all -W server-Stored_ACLs \
 %endif
 # 0%%{?wine_staging}
 
-%ifarch aarch64
 %if 0%{?fedora} >= 45
 sed -i 's/printf "%s\\n"/printf '"'"'%s\\n'"'"'/g'  %{PATCH600}
 %endif
@@ -962,7 +770,6 @@ sed -i 's/printf "%s\\n"/printf '"'"'%s\\n'"'"'/g'  %{PATCH600}
 %patch -P 660 -p1
 %patch -P 661 -p1
 %patch -P 662 -p1
-%endif
 
 %build
 # This package uses top level ASM constructs which are incompatible with LTO.
@@ -980,52 +787,30 @@ sed -i 's/printf "%s\\n"/printf '"'"'%s\\n'"'"'/g'  %{PATCH600}
 # Disable Red Hat specs for package notes (Fedora 38+) and annobin.
 # MinGW GCC does not support these options.
 export LDFLAGS="$(echo "%{build_ldflags}" | sed -e 's/-Wl,-z,relro//' -e 's/-Wl,--build-id=sha1//' -e 's/-specs=\/usr\/lib\/rpm\/redhat\/redhat-package-notes//' -e 's/-specs=\/usr\/lib\/rpm\/redhat\/redhat-annobin-cc1//')"
-%ifarch x86_64
-export CFLAGS="$(echo "%{optflags}" | sed -e 's/-O2//' -e 's/-fcf-protection//' -e 's/-fstack-protector-strong//' -e 's/-fstack-clash-protection//' -e 's/-specs=\/usr\/lib\/rpm\/redhat\/redhat-annobin-cc1//') -O2"
-%else
 export CFLAGS="$(echo "%{optflags}" | sed -e 's/-fcf-protection//' -e 's/-fstack-protector-strong//' -e 's/-fstack-clash-protection//' -e 's/-specs=\/usr\/lib\/rpm\/redhat\/redhat-annobin-cc1//')"
-%endif
 
-%ifarch  aarch64
 # Wine enabled -Wl,-WX that turns linker warnings into errors
 # Fedora passes '--as-needed' for all binaries and this is a warning from the linker, now an error, so disable flag for now
 sed -i 's/-Wl,-WX//g' configure
 
 # Remove branch protection flag that breaks wine on Apple M2 architecture (armv8.6-a)
 export CFLAGS="$(echo "$CFLAGS" | sed -e 's/-mbranch-protection=standard//')"
-%endif
 
 # required so that both Linux and Windows development files can be found
 unset PKG_CONFIG_PATH
 
 # _libdir was restructured and must use a new prefix until at least Fedora 45
 %global _x_libdir %{_libdir}
-%if %{with new_wow64}
 %global _libdir %{_libdir}/wine-wow64
-%endif
 
 %configure \
  --sysconfdir=%{_sysconfdir}/wine \
  --x-includes=%{_includedir} --x-libraries=%{_x_libdir} \
  --with-dbus \
  --with-x \
-%ifarch x86_64 aarch64
  --enable-win64 \
-%ifarch x86_64
-%if %{with new_wow64}
- --enable-archs=i386,x86_64 \
-%else
- --with-system-dllpath=%{mingw64_bindir} \
-%endif
-%endif
-%endif
-%ifarch aarch64
  --enable-archs=arm64ec,aarch64,i386 \
  --with-mingw=clang \
-%endif
-%ifarch %{ix86}
- --with-system-dllpath=%{mingw32_bindir} \
-%endif
 %{?wine_staging: --with-xattr} \
  --enable-crtdll \
  --enable-ctl3d32 \
@@ -1065,20 +850,11 @@ unset PKG_CONFIG_PATH
         UPDATE_DESKTOP_DATABASE=/bin/true
 
 # setup for alternatives usage
-%ifarch x86_64 aarch64
 mv %{buildroot}%{_bindir}/wine %{buildroot}%{_bindir}/wine64
 mv %{buildroot}%{_bindir}/wineserver %{buildroot}%{_bindir}/wineserver64
-%endif
-%ifarch %{ix86}
-mv %{buildroot}%{_bindir}/wine %{buildroot}%{_bindir}/wine32
-mv %{buildroot}%{_bindir}/wineserver %{buildroot}%{_bindir}/wineserver32
-%endif
 touch %{buildroot}%{_bindir}/wine
 touch %{buildroot}%{_bindir}/wineserver
 mv %{buildroot}%{_libdir}/wine/%{winepedir}/dxgi.dll %{buildroot}%{_libdir}/wine/%{winepedir}/wine-dxgi.dll
-%ifarch %{ix86}
-mv %{buildroot}%{_libdir}/wine/%{winepedir}/d3d8.dll %{buildroot}%{_libdir}/wine/%{winepedir}/wine-d3d8.dll
-%endif
 mv %{buildroot}%{_libdir}/wine/%{winepedir}/d3d9.dll %{buildroot}%{_libdir}/wine/%{winepedir}/wine-d3d9.dll
 mv %{buildroot}%{_libdir}/wine/%{winepedir}/d3d10.dll %{buildroot}%{_libdir}/wine/%{winepedir}/wine-d3d10.dll
 mv %{buildroot}%{_libdir}/wine/%{winepedir}/d3d10_1.dll %{buildroot}%{_libdir}/wine/%{winepedir}/wine-d3d10_1.dll
@@ -1087,9 +863,6 @@ mv %{buildroot}%{_libdir}/wine/%{winepedir}/d3d11.dll %{buildroot}%{_libdir}/win
 mv %{buildroot}%{_libdir}/wine/%{winepedir}/d3d12.dll %{buildroot}%{_libdir}/wine/%{winepedir}/wine-d3d12.dll
 mv %{buildroot}%{_libdir}/wine/%{winepedir}/d3d12core.dll %{buildroot}%{_libdir}/wine/%{winepedir}/wine-d3d12core.dll
 touch %{buildroot}%{_libdir}/wine/%{winepedir}/dxgi.dll
-%ifarch %{ix86}
-touch %{buildroot}%{_libdir}/wine/%{winepedir}/d3d8.dll
-%endif
 touch %{buildroot}%{_libdir}/wine/%{winepedir}/d3d9.dll
 touch %{buildroot}%{_libdir}/wine/%{winepedir}/d3d10.dll
 touch %{buildroot}%{_libdir}/wine/%{winepedir}/d3d10_1.dll
@@ -1097,7 +870,6 @@ touch %{buildroot}%{_libdir}/wine/%{winepedir}/d3d10core.dll
 touch %{buildroot}%{_libdir}/wine/%{winepedir}/d3d11.dll
 touch %{buildroot}%{_libdir}/wine/%{winepedir}/d3d12.dll
 touch %{buildroot}%{_libdir}/wine/%{winepedir}/d3d12core.dll
-%if %[ %{__isa_bits} == 64 && %{with new_wow64} ]
 mv %{buildroot}%{_libdir}/wine/i386-windows/dxgi.dll %{buildroot}%{_libdir}/wine/i386-windows/wine-dxgi.dll
 mv %{buildroot}%{_libdir}/wine/i386-windows/d3d9.dll %{buildroot}%{_libdir}/wine/i386-windows/wine-d3d9.dll
 mv %{buildroot}%{_libdir}/wine/i386-windows/d3d10.dll %{buildroot}%{_libdir}/wine/i386-windows/wine-d3d10.dll
@@ -1116,32 +888,12 @@ touch %{buildroot}%{_libdir}/wine/i386-windows/d3d11.dll
 touch %{buildroot}%{_libdir}/wine/i386-windows/d3d8.dll
 touch %{buildroot}%{_libdir}/wine/i386-windows/d3d12.dll
 touch %{buildroot}%{_libdir}/wine/i386-windows/d3d12core.dll
-%endif
-
-# setup new wow64
-%if %{with new_wow64}
-#
-%else
-%ifarch x86_64
-ln -sf /usr/lib/wine/i386-unix %{buildroot}%{_libdir}/wine/i386-unix
-ln -sf /usr/lib/wine/i386-windows %{buildroot}%{_libdir}/wine/i386-windows
-%endif
-%ifarch %{ix86}
-ln -sf /usr/lib64/wine/x86_64-unix %{buildroot}%{_libdir}/wine/x86_64-unix
-ln -sf /usr/lib64/wine/x86_64-windows %{buildroot}%{_libdir}/wine/x86_64-windows
-%endif
-%endif
 
 # remove rpath
 chrpath --delete %{buildroot}%{_bindir}/wmc
 chrpath --delete %{buildroot}%{_bindir}/wrc
-%ifarch x86_64 aarch64
 chrpath --delete %{buildroot}%{_bindir}/wine64
 chrpath --delete %{buildroot}%{_bindir}/wineserver64
-%else
-chrpath --delete %{buildroot}%{_bindir}/wine32
-chrpath --delete %{buildroot}%{_bindir}/wineserver32
-%endif
 
 mkdir -p %{buildroot}%{_sysconfdir}/wine
 
@@ -1334,19 +1086,13 @@ fi
 %ldconfig_post core
 
 %pretrans -p <lua> core
-%ifarch x86_64 aarch64
 %define _oldlibdir /usr/lib64
-%else
-%define _oldlibdir /usr/lib
-%endif
 oldPath = "%{_oldlibdir}/wine/%{winepedir}/wine-dxgi.dll"
 opStat = posix.stat(oldPath)
 if opStat and opStat.type == "regular" then
 for _, alt in ipairs({"dxgi", "d3d8", "d3d9", "d3d10core", "d3d10_1", "d3d10", "d3d11", "d3d12", "d3d12core"}) do
 os.execute("%{_sbindir}/alternatives --remove 'wine-" .. alt .. "%{?_isa}' %{_oldlibdir}/wine/%{winepedir}/wine-" .. alt .. ".dll")
-%if %[ %{__isa_bits} == 64 && %{with new_wow64} ]
 os.execute("%{_sbindir}/alternatives --remove 'wine-" .. alt .. "(x86-32)' %{_oldlibdir}/wine/i386-windows/wine-" .. alt .. ".dll")
-%endif
 end
 end
 
@@ -1354,28 +1100,14 @@ end
 # handle upgrades for a few package updates
 rm -f %{_libdir}/wine/%{winepedirs}/d3d8.dll
 rm -f %{_bindir}/wine-preloader
-%ifnarch %{ix86}
 %{_sbindir}/alternatives --remove 'wine-d3d8%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d8.dll 2>/dev/null || :
-%endif
-%ifarch x86_64 aarch64
 %{_sbindir}/alternatives --remove wine %{_bindir}/wine64
 %{_sbindir}/alternatives --install %{_bindir}/wine \
   wine %{_bindir}/wine64 20
 %{_sbindir}/alternatives --install %{_bindir}/wineserver \
   wineserver %{_bindir}/wineserver64 20
-%else
-%{_sbindir}/alternatives --remove wine %{_bindir}/wine32
-%{_sbindir}/alternatives --install %{_bindir}/wine \
-  wine %{_bindir}/wine32 10
-%{_sbindir}/alternatives --install %{_bindir}/wineserver \
-  wineserver %{_bindir}/wineserver32 10
-%endif
 %{_sbindir}/alternatives --install %{_libdir}/wine/%{winepedir}/dxgi.dll \
   'wine-dxgi%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-dxgi.dll 10
-%ifarch %{ix86}
-%{_sbindir}/alternatives --install %{_libdir}/wine/%{winepedir}/d3d8.dll \
-  'wine-d3d8%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d8.dll 10
-%endif
 %{_sbindir}/alternatives --install %{_libdir}/wine/%{winepedir}/d3d9.dll \
   'wine-d3d9%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d9.dll 10
 %{_sbindir}/alternatives --install %{_libdir}/wine/%{winepedir}/d3d10core.dll \
@@ -1391,7 +1123,6 @@ done
 %{_sbindir}/alternatives --install %{_libdir}/wine/%{winepedir}/d3d12.dll \
   'wine-d3d12%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d12.dll 10 \
   --slave %{_libdir}/wine/%{winepedir}/d3d12core.dll 'wine-d3d12core%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d12core.dll || :
-%if %[ %{__isa_bits} == 64 && %{with new_wow64} ]
 %{_sbindir}/alternatives --install %{_libdir}/wine/i386-windows/dxgi.dll \
   'wine-dxgi(x86-32)' %{_libdir}/wine/i386-windows/wine-dxgi.dll 10
 %{_sbindir}/alternatives --install %{_libdir}/wine/i386-windows/d3d9.dll \
@@ -1414,28 +1145,18 @@ done
   --slave %{_libdir}/wine/i386-windows/d3d12core.dll 'wine-d3d12core(x86-32)' %{_libdir}/wine/i386-windows/wine-d3d12core.dll || :
 %{_sbindir}/alternatives --install %{_libdir}/wine/i386-windows/d3d11.dll \
   'wine-d3d11(x86-32)' %{_libdir}/wine/i386-windows/wine-d3d11.dll 10 || :
-%endif
 
 %postun core
 %{?ldconfig}
 if [ $1 -eq 0 ] ; then
-%ifarch x86_64 aarch64
   %{_sbindir}/alternatives --remove wine %{_bindir}/wine64
   %{_sbindir}/alternatives --remove wineserver %{_bindir}/wineserver64
-%else
-  %{_sbindir}/alternatives --remove wine %{_bindir}/wine32
-  %{_sbindir}/alternatives --remove wineserver %{_bindir}/wineserver32
-%endif
   %{_sbindir}/alternatives --remove 'wine-dxgi%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-dxgi.dll
-%ifarch %{ix86}
-  %{_sbindir}/alternatives --remove 'wine-d3d8%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d8.dll
-%endif
   %{_sbindir}/alternatives --remove 'wine-d3d9%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d9.dll
   %{_sbindir}/alternatives --remove 'wine-d3d10core%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d10core.dll
   %{_sbindir}/alternatives --remove 'wine-d3d10%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d10.dll
   %{_sbindir}/alternatives --remove 'wine-d3d11%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d11.dll || :
   %{_sbindir}/alternatives --remove 'wine-d3d12%{?_isa}' %{_libdir}/wine/%{winepedir}/wine-d3d12.dll || :
-%if %[ %{__isa_bits} == 64 && %{with new_wow64} ]
   %{_sbindir}/alternatives --remove 'wine-dxgi(x86-32)' %{_libdir}/wine/i386-windows/wine-dxgi.dll
   %{_sbindir}/alternatives --remove 'wine-d3d9(x86-32)' %{_libdir}/wine/i386-windows/wine-d3d9.dll
   %{_sbindir}/alternatives --remove 'wine-d3d8(x86-32)' %{_libdir}/wine/i386-windows/wine-d3d8.dll
@@ -1443,7 +1164,6 @@ if [ $1 -eq 0 ] ; then
   %{_sbindir}/alternatives --remove 'wine-d3d10(x86-32)' %{_libdir}/wine/i386-windows/wine-d3d10.dll
   %{_sbindir}/alternatives --remove 'wine-d3d12(x86-32)' %{_libdir}/wine/i386-windows/wine-d3d12.dll || :
   %{_sbindir}/alternatives --remove 'wine-d3d11(x86-32)' %{_libdir}/wine/i386-windows/wine-d3d11.dll || :
-%endif
 fi
 
 %ldconfig_scriptlets ldap
@@ -1490,19 +1210,10 @@ fi
 %{_libdir}/wine/%{winepedirs}/write.exe
 %{_libdir}/wine/%{winepedirs}/wusa.exe
 
-%ifarch aarch64
 %{_libdir}/wine/%{winepedir}/xtajit64.dll
-%endif
 
-%ifarch %{ix86}
-%{_bindir}/wine32
-%{_bindir}/wineserver32
-%endif
-
-%ifarch x86_64 aarch64
 %{_bindir}/wine64
 %{_bindir}/wineserver64
-%endif
 
 %ghost %{_bindir}/wine
 %ghost %{_bindir}/wineserver
@@ -1519,9 +1230,7 @@ fi
 %{_libdir}/wine/%{winepedirs}/dism.exe
 %{_libdir}/wine/%{winepedirs}/dllhost.exe
 %{_libdir}/wine/%{winepedirs}/dplaysvr.exe
-%ifarch %{ix86} x86_64 aarch64
 %{_libdir}/wine/%{winepedirs}/dpnsvr.exe
-%endif
 %{_libdir}/wine/%{winepedirs}/dpvsetup.exe
 %{_libdir}/wine/%{winepedirs}/eject.exe
 %{_libdir}/wine/%{winepedirs}/expand.exe
@@ -1577,19 +1286,6 @@ fi
 %{_libdir}/wine/%{winepedirs}/wmplayer.exe
 %{_libdir}/wine/%{winepedirs}/wscript.exe
 %{_libdir}/wine/%{winepedirs}/uninstaller.exe
-
-%if %{with new_wow64}
-#
-%else
-%ifarch %{ix86}
-%{_libdir}/wine/x86_64-unix
-%{_libdir}/wine/x86_64-windows
-%endif
-%ifarch x86_64
-%{_libdir}/wine/i386-unix
-%{_libdir}/wine/i386-windows
-%endif
-%endif
 
 %{_libdir}/wine/%{winepedirs}/acledit.dll
 %{_libdir}/wine/%{winepedirs}/aclui.dll
@@ -2113,9 +1809,7 @@ fi
 %{_libdir}/wine/%{winepedirs}/vcomp120.dll
 %{_libdir}/wine/%{winepedirs}/vcomp140.dll
 %{_libdir}/wine/%{winepedirs}/vcruntime140.dll
-%ifarch x86_64 aarch64
 %{_libdir}/wine/%{winepedirs}/vcruntime140_1.dll
-%endif
 %{_libdir}/wine/%{winepedirs}/vdmdbg.dll
 %{_libdir}/wine/%{winepedirs}/version.dll
 %{_libdir}/wine/%{winepedirs}/vga.dll
@@ -2226,13 +1920,8 @@ fi
 %{_libdir}/wine/%{winepedirs}/wmphoto.dll
 %{_libdir}/wine/%{winepedirs}/wnaspi32.dll
 %{_libdir}/wine/%{winepedirs}/wofutil.dll
-%ifarch x86_64 aarch64
 %{_libdir}/wine/%{winepedirs}/wow64.dll
 %{_libdir}/wine/%{winepedirs}/wow64win.dll
-%endif
-%ifarch x86_64
-%{_libdir}/wine/%{winepedirs}/wow64cpu.dll
-%endif
 %{_libdir}/wine/%{winepedirs}/wpc.dll
 %{_libdir}/wine/%{winepedirs}/wpcap.dll
 %{_libdir}/wine/%{winepedirs}/wpnapps.dll
@@ -2311,84 +2000,12 @@ fi
 %{_libdir}/wine/%{winepedirs}/xpssvcs.dll
 
 %if 0%{?wine_staging}
-%ifarch x86_64 aarch64
 #%%{_libdir}/wine/%%{winepedirs}/nvapi64.dll
 #%%{_libdir}/wine/%%{winepedirs}/nvencodeapi64.dll
 #%%{_libdir}/wine/%%{winesodir}/nvencodeapi64.dll.so
-%else
-#%%{_libdir}/wine/%%{winepedirs}/nvapi.dll
-#%%{_libdir}/wine/%%{winepedirs}/nvencodeapi.dll
-#%%{_libdir}/wine/%%{winesodir}/nvencodeapi.dll.so
-%endif
 %endif
 
 # 16 bit and other non 64bit stuff
-%ifnarch x86_64 aarch64
-%{_libdir}/wine/%{winepedirs}/winevdm.exe
-%{_libdir}/wine/%{winepedirs}/ifsmgr.vxd
-%{_libdir}/wine/%{winepedirs}/mmdevldr.vxd
-%{_libdir}/wine/%{winepedirs}/monodebg.vxd
-%{_libdir}/wine/%{winepedirs}/rundll.exe16
-%{_libdir}/wine/%{winepedirs}/vdhcp.vxd
-%{_libdir}/wine/%{winepedirs}/user.exe16
-%{_libdir}/wine/%{winepedirs}/vmm.vxd
-%{_libdir}/wine/%{winepedirs}/vnbt.vxd
-%{_libdir}/wine/%{winepedirs}/vnetbios.vxd
-%{_libdir}/wine/%{winepedirs}/vtdapi.vxd
-%{_libdir}/wine/%{winepedirs}/vwin32.vxd
-%{_libdir}/wine/%{winepedirs}/w32skrnl.dll
-%{_libdir}/wine/%{winepedirs}/avifile.dll16
-%{_libdir}/wine/%{winepedirs}/comm.drv16
-%{_libdir}/wine/%{winepedirs}/commdlg.dll16
-%{_libdir}/wine/%{winepedirs}/compobj.dll16
-%{_libdir}/wine/%{winepedirs}/ctl3d.dll16
-%{_libdir}/wine/%{winepedirs}/ctl3dv2.dll16
-%{_libdir}/wine/%{winepedirs}/ddeml.dll16
-%{_libdir}/wine/%{winepedirs}/dispdib.dll16
-%{_libdir}/wine/%{winepedirs}/display.drv16
-%{_libdir}/wine/%{winepedirs}/gdi.exe16
-%{_libdir}/wine/%{winepedirs}/imm.dll16
-%{_libdir}/wine/%{winepedirs}/krnl386.exe16
-%{_libdir}/wine/%{winepedirs}/keyboard.drv16
-%{_libdir}/wine/%{winepedirs}/lzexpand.dll16
-%{_libdir}/wine/%{winepedirs}/mmsystem.dll16
-%{_libdir}/wine/%{winepedirs}/mouse.drv16
-%{_libdir}/wine/%{winepedirs}/msacm.dll16
-%{_libdir}/wine/%{winepedirs}/msvideo.dll16
-%{_libdir}/wine/%{winepedirs}/ole2.dll16
-%{_libdir}/wine/%{winepedirs}/ole2conv.dll16
-%{_libdir}/wine/%{winepedirs}/ole2disp.dll16
-%{_libdir}/wine/%{winepedirs}/ole2nls.dll16
-%{_libdir}/wine/%{winepedirs}/ole2prox.dll16
-%{_libdir}/wine/%{winepedirs}/ole2thk.dll16
-%{_libdir}/wine/%{winepedirs}/olecli.dll16
-%{_libdir}/wine/%{winepedirs}/olesvr.dll16
-%{_libdir}/wine/%{winepedirs}/rasapi16.dll16
-%{_libdir}/wine/%{winepedirs}/setupx.dll16
-%{_libdir}/wine/%{winepedirs}/shell.dll16
-%{_libdir}/wine/%{winepedirs}/sound.drv16
-%{_libdir}/wine/%{winepedirs}/storage.dll16
-%{_libdir}/wine/%{winepedirs}/stress.dll16
-%{_libdir}/wine/%{winepedirs}/system.drv16
-%{_libdir}/wine/%{winepedirs}/toolhelp.dll16
-%{_libdir}/wine/%{winepedirs}/twain.dll16
-%{_libdir}/wine/%{winepedirs}/typelib.dll16
-%{_libdir}/wine/%{winepedirs}/ver.dll16
-%{_libdir}/wine/%{winepedirs}/w32sys.dll16
-%{_libdir}/wine/%{winepedirs}/win32s16.dll16
-%{_libdir}/wine/%{winepedirs}/win87em.dll16
-%{_libdir}/wine/%{winepedirs}/winaspi.dll16
-%{_libdir}/wine/%{winepedirs}/windebug.dll16
-%{_libdir}/wine/%{winepedirs}/wineps16.drv16
-%{_libdir}/wine/%{winepedirs}/wing.dll16
-%{_libdir}/wine/%{winepedirs}/winhelp.exe16
-%{_libdir}/wine/%{winepedirs}/winnls.dll16
-%{_libdir}/wine/%{winepedirs}/winoldap.mod16
-%{_libdir}/wine/%{winepedirs}/winsock.dll16
-%{_libdir}/wine/%{winepedirs}/wintab.dll16
-%{_libdir}/wine/%{winepedirs}/wow32.dll
-%endif
-%if %[ %{__isa_bits} == 64 && %{with new_wow64} ]
 %{_libdir}/wine/i386-windows/winevdm.exe
 %{_libdir}/wine/i386-windows/ifsmgr.vxd
 %{_libdir}/wine/i386-windows/mmdevldr.vxd
@@ -2452,7 +2069,6 @@ fi
 %{_libdir}/wine/i386-windows/winsock.dll16
 %{_libdir}/wine/i386-windows/wintab.dll16
 %{_libdir}/wine/i386-windows/wow32.dll
-%endif
 
 %files filesystem
 %license COPYING.LIB
@@ -2647,13 +2263,7 @@ fi
 %lang(fr) %{_mandir}/fr.UTF-8/man1/winemaker.1*
 %attr(0755, root, root) %dir %{_includedir}/wine
 %{_includedir}/wine/*
-%ifarch %{ix86} x86_64 aarch64
 %{_libdir}/wine/%{winepedirs}/*.a
-%endif
-%ifarch %{ix86} x86_64
-%{_libdir}/wine/%{winesodir}/*.a
-%endif
-
 
 %files pulseaudio
 %{_libdir}/wine/%{winesodir}/winepulse.so
