@@ -4,9 +4,9 @@
 %global srcname FEX
 %global tag 2611
 
-%global bumpver 15
+%global bumpver 16
 
-%global commit fa9dac95e4694b38c07cda9f16e3ff2a426f02a2
+%global commit efe2bb7c63733a9b8682913441e592119a0d3863
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 %global forgeurl https://github.com/FEX-Emu/FEX
@@ -231,6 +231,9 @@ rm -rf %{buildroot}/usr/share
 
 
 %changelog
+* Thu Dec 03 2026 Lachlan Marie <lchlnm@pm.me> - 2611^16.git.efe2bb7-3
+- Update to commit efe2bb7c63733a9b8682913441e592119a0d3863
+
 * Tue Dec 01 2026 Lachlan Marie <lchlnm@pm.me> - 2611^15.git.fa9dac9-3
 - Update to commit fa9dac95e4694b38c07cda9f16e3ff2a426f02a2
 
