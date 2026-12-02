@@ -1,7 +1,7 @@
-%global bumpver 0
+%global bumpver 1
 %global tag 3.2
 
-%global commit 5850fb20f073e8d0ad0062d5f9895d25769e59dd
+%global commit 66b1e81aae935fab232fffc28bc984f35e5c3a5d
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 %global debug_package %{nil}
@@ -112,6 +112,9 @@ install -Dpm 644 $(find build-i686/src/ddraw -name ddraw.dll) %{buildroot}%{_dat
 %{_datadir}/d7vk/
 
 %changelog
+* Thu Dec 03 2026 Lachlan Marie <lchlnm@pm.me> - 3.2^1.git.66b1e81-ec1
+- Update to commit 66b1e81aae935fab232fffc28bc984f35e5c3a5d
+
 * Tue Dec 01 2026 Lachlan Marie <lchlnm@pm.me> - 3.2^0.git.5850fb2-ec1
 - Update to 3.2
 
