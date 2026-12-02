@@ -1,10 +1,10 @@
 # _libdir was restructured in F42 wine package to support a directory/symlink replacement
 %global _libdir %{_libdir}/wine-wow64
 
-%global bumpver 27
+%global bumpver 28
 %global tag 3.1.1
 
-%global commit a541938e36e05871764eba77c324accfb864d2e1
+%global commit 736e80bedeb48a74c882fef0f96745eacd694b4e
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 %global debug_package %{nil}
@@ -316,6 +316,9 @@ fi
 %{_libdir}/wine/i386-windows/dxvk-dxgi.dll
 
 %changelog
+* Thu Dec 03 2026 Lachlan Marie <lchlnm@pm.me> - 3.1.1^28.git.736e80b-ec7
+- Update to commit 736e80bedeb48a74c882fef0f96745eacd694b4e
+
 * Tue Dec 01 2026 Lachlan Marie <lchlnm@pm.me> - 3.1.1^27.git.a541938-ec7
 - Update to commit a541938e36e05871764eba77c324accfb864d2e1
 
